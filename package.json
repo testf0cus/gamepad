@@ -1,0 +1,44 @@
+{
+  "name": "gamepad_overlay",
+  "version": "1.3.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Guille",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "electron-packager": "^17.1.2"
+  },
+  "build": {
+    "appId": "com.gamepad.overlay",
+    "productName": "GamepadOverlay",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable"
+    },
+    "asar": true,
+    "compression": "maximum",
+    "extraResources": [
+      {
+        "from": "GamepadPoller.exe",
+        "to": "GamepadPoller.exe"
+      }
+    ],
+    "files": [
+      "**/*",
+      "!dist",
+      "!release_build",
+      "!GamepadOverlay-win32-x64",
+      "!**/*.rar"
+    ]
+  }
+}

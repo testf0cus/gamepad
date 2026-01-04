@@ -1,0 +1,830 @@
+:root {
+    --btn-base: rgba(0, 0, 0, 0.5);
+    --btn-border: #333;
+    --btn-active: lime;
+    --btn-active-shadow: lime;
+    --btn-text: #ffffff;
+    /* Default text color */
+}
+
+/* ... (body and others) ... */
+
+/* Update Gamepad Elements to use CSS Variables */
+.btn,
+.stick,
+.face,
+.bumper,
+.trigger {
+    background: var(--btn-base);
+    border-color: var(--btn-border);
+    color: var(--btn-text);
+    /* Apply text color variable */
+}
+
+.btn.pressed,
+.face.pressed,
+.bumper.pressed,
+.trigger.pressed,
+.stick.pressed {
+    background: var(--btn-active);
+    box-shadow: 0 0 10px var(--btn-active-shadow);
+    color: black;
+}
+
+body {
+    background-color: transparent;
+    margin: 0;
+    overflow: hidden;
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+#app-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#toolbar {
+    position: absolute;
+    top: 5px;
+    /* Moved up */
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    min-width: 160px;
+    /* Smaller default */
+    height: 32px;
+    display: flex;
+    background: rgba(30, 30, 30, 0.9);
+    align-items: center;
+    padding: 0 10px;
+    box-sizing: border-box;
+    z-index: 2000;
+    border-radius: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* Removed border */
+    border: none;
+    box-shadow: none;
+}
+
+#toolbar.locked {
+    background: rgba(0, 0, 0, 0.2);
+    box-shadow: none;
+    min-width: 0;
+    /* Shrink to fit */
+    width: auto;
+    padding: 0 5px;
+
+    /* Auto-hide feature */
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+}
+
+#toolbar.locked:hover {
+    opacity: 1;
+}
+
+#toolbar.locked #drag-handle,
+#toolbar.locked #resize-handle {
+    display: none;
+}
+
+/* Ensure button stays visible/interactive via JS forwarding logic */
+
+/* Ensure button stays visible/interactive via JS forwarding logic */
+/* Toolbar Items */
+#drag-handle {
+    cursor: move;
+    -webkit-app-region: drag;
+    color: #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    margin-right: 10px;
+    border-radius: 50%;
+    transition: background 0.2s, color 0.2s;
+}
+
+#drag-handle:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+#resize-handle {
+    cursor: nwse-resize;
+    /* Diagonal resize cursor */
+    -webkit-app-region: no-drag;
+    /* We handle drag manually in JS */
+    color: #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    margin-left: 10px;
+    border-radius: 50%;
+    transition: background 0.2s, color 0.2s;
+}
+
+#resize-handle:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+/* Hide handles when locked */
+#toolbar.locked #drag-handle,
+#toolbar.locked #resize-handle {
+    display: none;
+}
+
+#lock-btn {
+    background: #0078d7;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    -webkit-app-region: no-drag;
+    transition: background 0.2s;
+}
+
+#lock-btn:hover {
+    background: #1084e3;
+}
+
+#lock-btn.locked {
+    background: #d63031;
+    /* Red for unlock */
+}
+
+#debug-status {
+    position: absolute;
+    top: 50px;
+    /* Positioned below the toolbar (which is ~32px high + 5px top) */
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 5px 15px;
+    border-radius: 15px;
+    white-space: nowrap;
+    z-index: 1000;
+    pointer-events: none;
+    /* Don't block clicks */
+}
+
+.xbox-controller {
+    position: relative;
+    width: 600px;
+    height: 400px;
+    /* Optional: background image of controller or just CSS shapes */
+    background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Xbox_Series_X_controller.svg/800px-Xbox_Series_X_controller.svg.png') no-repeat center center;
+    background-size: contain;
+    /* If no image, we can use shapes, but an overlay usually maps to an image or svg */
+    opacity: 0.8;
+}
+
+/* Fallback/Custom CSS shape approach if we don't use an external image, 
+   but for an overlay, mapping over an image is often easiest. 
+   However, user asked for "like this" site which uses pure CSS or SVG often.
+   Let's assume we want to highlight buttons on top of a layout. 
+   For now, I'll use a CSS-only approximations for positions.
+*/
+
+.xbox-controller {
+    /* Reset background for pure CSS approach if preferred, 
+       but let's stick to absolute positioning of "active" elements */
+    background: none;
+}
+
+.btn,
+.stick,
+.face,
+.bumper,
+.trigger {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px solid #333;
+    transition: all 0.05s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+}
+
+.btn.pressed,
+.face.pressed,
+.bumper.pressed {
+    background: lime;
+    /* Active color */
+    box-shadow: 0 0 10px lime;
+    border-color: #fff;
+    color: black;
+}
+
+/* Sticks - 60x60 */
+.stick {
+    width: 60px;
+    height: 60px;
+    /* Ensure z-index is above background/base but maybe below floated labels if any used later */
+    z-index: 10;
+}
+
+/* Stick transform for movement */
+.stick-nub {
+    width: 30px;
+    height: 30px;
+    background: #555;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition: background 0.1s;
+    /* smooth color change */
+}
+
+.stick.pressed .stick-nub {
+    background: #fff;
+}
+
+/* Xbox Asymmetric Layout */
+/* Left side: Stick High, DPad Low & In */
+.left-stick {
+    top: 100px;
+    left: 100px;
+}
+
+.dpad {
+    position: absolute;
+    top: 200px;
+    left: 160px;
+    width: 80px;
+    height: 80px;
+    z-index: 10;
+}
+
+.face {
+    width: 24px;
+    /* Content box: 24+2px border = 26px total */
+    height: 24px;
+    background: #333;
+    border: 1px solid #111;
+    border-radius: 5px;
+}
+
+.face.up {
+    top: 0;
+    left: 27px;
+    /* (80 - 26) / 2 = 27 */
+}
+
+.face.down {
+    bottom: 0;
+    left: 27px;
+}
+
+.face.left {
+    left: 0;
+    top: 27px;
+}
+
+.face.right {
+    right: 0;
+    top: 27px;
+}
+
+
+/* Right side: Buttons High, Stick Low & In */
+.buttons {
+    position: absolute;
+    top: 100px;
+    left: 420px;
+    width: 100px;
+    height: 100px;
+    z-index: 10;
+}
+
+/* ABXY Buttons - Default Theme uses variables now, or we can keep defaults and override via style attribute if specific per-button color is needed later. 
+   For now, we remove specific colors to support global theming easily. */
+
+.btn.a-btn {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 30px;
+}
+
+.btn.b-btn {
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+}
+
+.btn.x-btn {
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+}
+
+.btn.y-btn {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 30px;
+}
+
+.right-stick {
+    top: 200px;
+    left: 360px;
+}
+
+/* Bumpers - Widen them */
+.bumper {
+    width: 100px;
+    height: 30px;
+    border-radius: 8px;
+    top: 40px;
+    position: absolute;
+    z-index: 5;
+}
+
+.lb {
+    left: 80px;
+    transform: rotate(-10deg);
+}
+
+.rb {
+    right: 80px;
+    left: auto;
+    transform: rotate(10deg);
+}
+
+/* Triggers - Behind and slightly outer */
+.trigger {
+    width: 40px;
+    height: 60px;
+    border-radius: 10px;
+    top: 10px;
+    position: absolute;
+    z-index: 1;
+}
+
+.lt {
+    left: 100px;
+}
+
+.rt {
+    right: 100px;
+    left: auto;
+}
+
+.trigger.pressed {
+    background: lime;
+}
+
+/* Center Buttons */
+.center-buttons {
+    position: absolute;
+    top: 150px;
+    left: 260px;
+    /* Center X is 300. Width 80 places center at 300. */
+    width: 80px;
+    height: 40px;
+}
+
+.btn.back {
+    left: 0;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: #444;
+}
+
+.btn.start {
+    right: 0;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: #444;
+}
+
+/* Info Button */
+.info-btn {
+    position: absolute;
+    /* Center X: 300px. Width is small (~24px). Left: ~288px */
+    left: 288px;
+    /* Center buttons are at 150px. 1cm ~ 38px. So Top ~112px */
+    top: 112px;
+    width: 24px;
+    height: 24px;
+    color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    z-index: 50;
+    /* Above status if needed */
+    transition: color 0.2s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.info-btn:hover {
+    color: #fff;
+}
+
+/* Tooltip */
+.info-btn .tooltip {
+    visibility: hidden;
+    background-color: rgba(0, 0, 0, 0.9);
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 8px 12px;
+    position: absolute;
+    z-index: 100;
+    bottom: 125%;
+    /* Position above the icon */
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    width: 200px;
+    font-size: 13px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+    /* Let clicks pass through if covered */
+}
+
+.info-btn .tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: rgba(0, 0, 0, 0.9) transparent transparent transparent;
+}
+
+.info-btn:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+
+.sub-link {
+    font-size: 11px;
+    color: #aaa;
+}
+
+/* Transition for smoothing layout shifts */
+#gamepad {
+    transition: transform 0.2s, margin 0.3s;
+}
+
+/* Shift gamepad down when editing */
+body.editing #gamepad {
+    margin-top: 150px;
+    /* Push down to avoid overlap with editor toolbar */
+}
+
+/* Editor Toolbar - Compact & Responsive */
+#editor-toolbar {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 15, 15, 0.98);
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 6px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    z-index: 3000;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+    width: auto;
+    max-width: 90%;
+    /* Ensure it doesn't get too wide */
+}
+
+.editor-section {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.editor-section span {
+    font-size: 10px;
+    font-weight: bold;
+    color: #888;
+    margin-right: 4px;
+    letter-spacing: 0.5px;
+}
+
+/* PlayStation Layout Overrides */
+.layout-ps .left-stick {
+    top: 200px !important;
+    left: 140px !important;
+    /* Symetric with right stick (360 -> 600-360=240? No. 360 is right stick left. center is 300. diff 60. so left stick 240? No. */
+    /* Right stick is at 360. Center 300. Offset 60. */
+    /* Left stick currently at 100. Center 300. Offset -200. */
+    /* Let's align Left Stick Y with Right Stick Y (200px). */
+    /* And X? Standard PS controller: Sticks are centered-ish. */
+    /* Xbox Right Layout: Stick at Left 360. */
+    /* Xbox Left Layout: Stick at Left 100. */
+    /* For PS, Left Stick should be symmetrical to Right Stick (360). 600-360-60(width) = 180? */
+    /* Let's try mirroring the right stick. Right Stick Left: 360. Center 300. Gap 60. */
+    /* Left Stick Left should be 300 - 60 - 60(width) = 180. */
+}
+
+/* Actually, let's keep it simple. Swap D-Pad and Left Stick positions for PS */
+.layout-ps .left-stick {
+    top: 200px !important;
+    left: 160px !important;
+    /* D-Pad position */
+}
+
+.layout-ps .dpad {
+    top: 100px !important;
+    /* Left Stick original Y */
+    left: 100px !important;
+    /* Left Stick original X */
+}
+
+/* Hide Labels Feature */
+.hide-labels .btn,
+.hide-labels .bumper,
+.hide-labels .trigger {
+    color: transparent !important;
+}
+
+.editor-section {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+
+
+.editor-section span {
+    font-size: 11px;
+    color: #aaa;
+    margin-right: 5px;
+    text-transform: uppercase;
+}
+
+.editor-separator {
+    width: 1px;
+    height: 20px;
+    background: #444;
+    margin: 0 5px;
+}
+
+#profile-select {
+    background: #333;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-size: 12px;
+    outline: none;
+}
+
+#editor-toolbar button {
+    background: #333;
+    border: 1px solid #555;
+    color: white;
+    border-radius: 4px;
+    padding: 2px 8px;
+    cursor: pointer;
+    font-size: 12px;
+    min-height: 22px;
+}
+
+#editor-toolbar button:hover {
+    background: #444;
+}
+
+#close-editor-btn {
+    background: transparent !important;
+    border: none !important;
+    margin-left: auto;
+}
+
+/* Color Pickers */
+input[type="color"] {
+    width: 25px;
+    height: 25px;
+    border: none;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+}
+
+/* Update Gamepad Elements to use CSS Variables */
+.btn,
+.stick,
+.face,
+.bumper,
+.trigger {
+    background: var(--btn-base);
+    border-color: var(--btn-border);
+    color: var(--btn-text);
+}
+
+.btn.pressed,
+.face.pressed,
+.bumper.pressed,
+.trigger.pressed,
+.stick.pressed {
+    background: var(--btn-active);
+    box-shadow: 0 0 10px var(--btn-active-shadow);
+    color: black;
+}
+
+.version {
+    font-size: 10px;
+    color: #666;
+    margin-top: 4px;
+    display: inline-block;
+}
+
+/* --- THEMES --- */
+
+/* Xbox Classic: A=Green, B=Red, X=Blue, Y=Yellow */
+.theme-xbox-classic .a-btn {
+    background-color: #4caf50 !important;
+    color: white !important;
+}
+
+.theme-xbox-classic .b-btn {
+    background-color: #f44336 !important;
+    color: white !important;
+}
+
+.theme-xbox-classic .x-btn {
+    background-color: #2196f3 !important;
+    color: white !important;
+}
+
+.theme-xbox-classic .y-btn {
+    background-color: #ffeb3b !important;
+    color: black !important;
+}
+
+/* PS Classic: △=Green, ◯=Red, ✕=Blue, □=Pink */
+/* Note: PS symbols map to: Y=Triangle, B=Circle, A=Cross, X=Square */
+.theme-ps-classic .y-btn {
+    color: #2ecc71 !important;
+    border-color: #2ecc71 !important;
+}
+
+/* Triangle */
+.theme-ps-classic .b-btn {
+    color: #e74c3c !important;
+    border-color: #e74c3c !important;
+}
+
+/* Circle */
+.theme-ps-classic .a-btn {
+    color: #3498db !important;
+    border-color: #3498db !important;
+}
+
+/* Cross */
+.theme-ps-classic .x-btn {
+    color: #e91e63 !important;
+    border-color: #e91e63 !important;
+}
+
+/* Square */
+/* Subtle background tint for PS */
+.theme-ps-classic .y-btn {
+    background: rgba(46, 204, 113, 0.2);
+}
+
+.theme-ps-classic .b-btn {
+    background: rgba(231, 76, 60, 0.2);
+}
+
+.theme-ps-classic .a-btn {
+    background: rgba(52, 152, 219, 0.2);
+}
+
+.theme-ps-classic .x-btn {
+    background: rgba(233, 30, 99, 0.2);
+}
+
+/* RGB Wave Theme */
+@keyframes rainbow-border {
+    0% {
+        border-color: #ff0000;
+        color: #ff0000;
+        box-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+    }
+
+    16% {
+        border-color: #ffff00;
+        color: #ffff00;
+        box-shadow: 0 0 5px rgba(255, 255, 0, 0.5);
+    }
+
+    33% {
+        border-color: #00ff00;
+        color: #00ff00;
+        box-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
+    }
+
+    50% {
+        border-color: #00ffff;
+        color: #00ffff;
+        box-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+    }
+
+    66% {
+        border-color: #0000ff;
+        color: #0000ff;
+        box-shadow: 0 0 5px rgba(0, 0, 255, 0.5);
+    }
+
+    83% {
+        border-color: #ff00ff;
+        color: #ff00ff;
+        box-shadow: 0 0 5px rgba(255, 0, 255, 0.5);
+    }
+
+    100% {
+        border-color: #ff0000;
+        color: #ff0000;
+        box-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+    }
+}
+
+.theme-rgb .btn,
+.theme-rgb .stick,
+.theme-rgb .trigger,
+.theme-rgb .bumper,
+.theme-rgb .face {
+    animation: rainbow-border 6s linear infinite;
+    background: rgba(0, 0, 0, 0.7);
+    /* Darker background for contrast */
+}
+
+/* Add delays for wave effect */
+.theme-rgb .a-btn {
+    animation-delay: 0s;
+}
+
+.theme-rgb .b-btn {
+    animation-delay: 0.5s;
+}
+
+.theme-rgb .x-btn {
+    animation-delay: 1.0s;
+}
+
+.theme-rgb .y-btn {
+    animation-delay: 1.5s;
+}
+
+.theme-rgb .right-stick {
+    animation-delay: 2.0s;
+}
+
+.theme-rgb .left-stick {
+    animation-delay: 2.5s;
+}
+
+.theme-rgb .dpad .face {
+    animation-delay: 3.0s;
+}
+
+.theme-rgb .bumper {
+    animation-delay: 3.5s;
+}
+
+.theme-rgb .trigger {
+    animation-delay: 4.0s;
+}
